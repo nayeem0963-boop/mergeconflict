@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Merge Conflict Mastery · quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', monospace;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0d1117 0%, #1a1f2b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .quiz-card {
+            background: #0b0e14;
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px #2f3542 inset;
+            max-width: 820px;
+            width: 100%;
+            padding: 2rem 2rem 2.2rem;
+            color: #e6edf3;
+            transition: all 0.2s;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid #2a313c;
+            padding-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #b7c9e2, #88b0f0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .git-icon {
+            font-size: 2.2rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 6px #3b82f6);
+        }
+
+        .badge {
+            margin-left: auto;
+            background: #1e2633;
+            padding: 0.45rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #9aaec9;
+            border: 1px solid #2e3b4e;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+            white-space: nowrap;
+        }
+
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+            font-size: 0.95rem;
+            color: #9aaec9;
+        }
+
+        .progress-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: #1f2937;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px #00000066;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 12px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px #3b82f6aa;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+            padding: 0.25rem 0;
+            color: #f0f6fc;
+            text-shadow: 0 2px 3px black;
+            min-height: 4.5rem;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .option {
+            background: #151e2a;
+            border: 1.5px solid #2a3442;
+            border-radius: 1.2rem;
+            padding: 1rem 1.4rem;
+            font-size: 1.1rem;
+            font-weight: 450;
+            color: #d6e2f0;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            letter-spacing: 0.01em;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #1e2b3c;
+            border-color: #3b82f6;
+            transform: scale(1.005);
+            box-shadow: 0 6px 14px #1e3a8a40;
+        }
+
+        .option.correct {
+            background: #14342b;
+            border-color: #10b981;
+            box-shadow: 0 0 12px #10b98170;
+            color: #d1fae5;
+            cursor: default;
+        }
+
+        .option.wrong {
+            background: #3b1e2b;
+            border-color: #ef4444;
+            box-shadow: 0 0 12px #ef444470;
+            color: #fee2e2;
+            cursor: default;
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .option-letter {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-weight: 700;
+            background: #0b1119;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border: 1px solid #2d3b4e;
+            color: #b0c4de;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .option.correct .option-letter {
+            background: #0b2b1f;
+            border-color: #10b981;
+            color: #a7f3d0;
+        }
+
+        .option.wrong .option-letter {
+            background: #2b0f15;
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        .feedback-message {
+            min-height: 3rem;
+            font-size: 1.05rem;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            background: #0e141c;
+            border-left: 5px solid #3b82f6;
+            color: #b7c9e2;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: inset 0 0 8px #00000055;
+            transition: 0.2s;
+        }
+
+        .feedback-message i {
+            font-style: normal;
+            font-size: 1.4rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            border: none;
+            background: #1f2a3a;
+            color: #e2e8f0;
+            font-weight: 550;
+            font-size: 1.1rem;
+            padding: 0.9rem 2rem;
+            border-radius: 3rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid #35475e;
+            box-shadow: 0 6px 0 #0a0f16, 0 8px 16px #00000050;
+            letter-spacing: 0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #2a3b52;
+            border-color: #4b6a8b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0a0f16, 0 12px 22px #00000060;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #0a0f16, 0 8px 16px #00000050;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: 0 4px 0 #0a0f16;
+            transform: translateY(2px);
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #3b82f6;
+            color: white;
+            box-shadow: 0 6px 0 #0a1a3a, 0 8px 18px #1e3a8a80;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #3b82f6;
+            border-color: #60a5fa;
+        }
+
+        .restart-btn {
+            background: #2d3748;
+            border-color: #4a5a6e;
+        }
+
+        .score-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #101a24;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1.8rem;
+            margin-top: 1.4rem;
+            border: 1px solid #2b3e55;
+            color: #cbd5e1;
+            font-weight: 500;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .score-badge {
+            background: #0d1a2b;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #335577;
+            color: #93c5fd;
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* feedback icons */
+        .feedback-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-card" id="quizApp">
+    <div class="header">
+        <h1>
+            <span class="git-icon">🔀</span> 
+            Merge Conflict Mastery
+        </h1>
+        <div class="badge" id="questionCounter">1 / 6</div>
+    </div>
+
+    <div class="progress-area">
+        <span>⚡ progress</span>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <div class="question-text" id="questionText">Loading question…</div>
+
+    <div class="options-grid" id="optionsContainer"></div>
+
+    <div class="feedback-message" id="feedbackMessage">
+        <span class="feedback-icon">💡</span>
+        <span id="feedbackText">Select an answer to see feedback.</span>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn restart-btn" id="restartBtn" title="Restart quiz">↻ Restart</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next →</button>
+    </div>
+
+    <div class="score-summary">
+        <span>🏆 Score</span>
+        <span class="score-badge" id="scoreDisplay">0 / 6</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- Quiz data ----------
+        const questions = [
+    {
+        question: "What is the first thing you should do when you encounter a merge conflict?",
+        options: [
+            "Run `git merge --abort` immediately",
+            "Open the conflicted files and look for <<<<<<< markers",
+            "Force push to overwrite the remote",
+            "Delete the .git folder and re-clone"
+        ],
+        correct: 1,
+        explanation: "✅ Right! Git marks conflicts with <<<<<<<, =======, >>>>>>>. Inspecting them is the first step to resolution."
+    },
+    {
+        question: "In a conflict block, what does the `=======` line separate?",
+        options: [
+            "Your changes (HEAD) from the incoming changes",
+            "The commit message from the diff",
+            "The file's old content from the new content",
+            "The current branch from the remote branch"
+        ],
+        correct: 0,
+        explanation: "Correct! The `=======` divides your current branch changes (above) from the incoming changes (below)."
+    },
+    {
+        question: "Which command shows a list of all conflicted files?",
+        options: [
+            "git status",
+            "git log --merge",
+            "git diff --check",
+            "git conflict --list"
+        ],
+        correct: 0,
+        explanation: "`git status` clearly lists 'Unmerged paths' — all conflicted files. (git diff --check finds whitespace errors, not conflicts.)"
+    },
+    {
+        question: "What does `git merge --abort` do?",
+        options: [
+            "Deletes the conflicting branch",
+            "Stops the merge and resets the repo to the pre-merge state",
+            "Automatically resolves all conflicts",
+            "Creates a new commit with conflict markers"
+        ],
+        correct: 1,
+        explanation: "Exactly — `git merge --abort` is the escape hatch: it tries to reset to the state before the merge started."
+    },
+    {
+        question: "After manually resolving a conflict, what must you do before committing?",
+        options: [
+            "Run `git add` on the resolved files",
+            "Run `git commit --amend`",
+            "Run `git rebase --continue`",
+            "Nothing — just commit"
+        ],
+        correct: 0,
+        explanation: "You need to `git add` the resolved files to mark them as resolved, then commit. That's the final step."
+    },
+    {
+        question: "What does `git checkout --ours <file>` do in a merge conflict?",
+        options: [
+            "Keeps the version from the branch you're merging into (current branch)",
+            "Keeps the version from the branch being merged (incoming)",
+            "Keeps both versions with conflict markers",
+            "Restores the file from the last commit before the merge"
+        ],
+        correct: 0,
+        explanation: "`--ours` refers to the current branch (HEAD) — it keeps your branch's version, discarding the incoming changes for that file."
+    },
+    {
+        question: "What does `git checkout --theirs <file>` do during a merge conflict?",
+        options: [
+            "Keeps the version from the branch you're merging into",
+            "Keeps the version from the branch being merged (incoming)",
+            "Marks the file as resolved automatically",
+            "Aborts the merge for that single file"
+        ],
+        correct: 1,
+        explanation: "`--theirs` selects the incoming version (the branch being merged) and discards your current branch's changes for that file."
+    },
+    {
+        question: "Which command can automatically resolve conflicts by choosing your current branch's version for all files?",
+        options: [
+            "git merge -X ours",
+            "git merge --strategy=ours",
+            "git checkout --ours .",
+            "git resolve --ours"
+        ],
+        correct: 2,
+        explanation: "`git checkout --ours .` applies the current branch's version to all conflicted files in the working directory. (Note: `git merge -X ours` is a merge strategy option, not a conflict resolver.)"
+    },
+    {
+        question: "What is the purpose of `git diff --name-only --diff-filter=U`?",
+        options: [
+            "Lists only unmerged (conflicted) files",
+            "Shows the diff of unstaged changes",
+            "Displays commit hashes with unresolved conflicts",
+            "Filters out binary files from the diff"
+        ],
+        correct: 0,
+        explanation: "The `--diff-filter=U` flag filters for files with unresolved (Unmerged) status — a quick way to list only conflicted files."
+    },
+    {
+        question: "During a rebase conflict, which command continues the rebase after you resolve and stage the conflicts?",
+        options: [
+            "git rebase --continue",
+            "git rebase --skip",
+            "git merge --continue",
+            "git commit --continue"
+        ],
+        correct: 0,
+        explanation: "After staging resolved files, `git rebase --continue` moves the rebase forward to the next commit."
+    },
+    {
+        question: "What does `git merge --no-commit` do when a conflict occurs?",
+        options: [
+            "Automatically resolves all conflicts",
+            "Stops the merge before creating the merge commit, allowing inspection",
+            "Prevents the merge from starting at all",
+            "Creates a merge commit without conflict markers"
+        ],
+        correct: 1,
+        explanation: "`--no-commit` performs the merge but stops before committing, so you can review the result. If there are conflicts, it halts for manual resolution."
+    },
+    {
+        question: "Which command shows the common ancestor commit used for a three-way merge?",
+        options: [
+            "git merge-base <branch1> <branch2>",
+            "git log --merge",
+            "git diff --base",
+            "git show --ancestor"
+        ],
+        correct: 0,
+        explanation: "`git merge-base` finds the best common ancestor between two commits — the basis for a three-way merge."
+    },
+    {
+        question: "In a conflict marker, what does the `|||||||` line (seven pipes) indicate?",
+        options: [
+            "The start of your changes",
+            "The start of the incoming changes",
+            "The beginning of the common ancestor version (diff3 style)",
+            "The end of the conflict block"
+        ],
+        correct: 2,
+        explanation: "The `|||||||` marker appears when using the `diff3` conflict style; it introduces the common ancestor's version of the conflicted section."
+    },
+    {
+        question: "How do you configure Git to use the diff3 conflict style?",
+        options: [
+            "git config merge.conflictStyle diff3",
+            "git config conflict.style diff3",
+            "git config merge.diff3 true",
+            "git config --global conflict diff3"
+        ],
+        correct: 0,
+        explanation: "`git config merge.conflictStyle diff3` enables the diff3 style, which shows the common ancestor's version in addition to yours and theirs."
+    },
+    {
+        question: "What does `git mergetool` do?",
+        options: [
+            "Automatically resolves all conflicts without user input",
+            "Launches a configured visual merge tool to help resolve conflicts",
+            "Lists available merge strategies",
+            "Creates a backup of conflicted files"
+        ],
+        correct: 1,
+        explanation: "`git mergetool` opens a visual merge tool (like vimdiff, meld, or VS Code) for each conflicted file to aid manual resolution."
+    },
+    {
+        question: "After resolving conflicts and staging files, which command finalizes a merge?",
+        options: [
+            "git commit",
+            "git merge --finish",
+            "git add --all",
+            "git push --merge"
+        ],
+        correct: 0,
+        explanation: "Once all conflicts are resolved and staged with `git add`, running `git commit` completes the merge (Git pre-populates the merge commit message)."
+    },
+    {
+        question: "Which of the following is a merge strategy that can reduce conflicts by favoring one side?",
+        options: [
+            "git merge -X ours",
+            "git merge --abort",
+            "git merge --no-ff",
+            "git merge --squash"
+        ],
+        correct: 0,
+        explanation: "The `-X ours` option passes the 'ours' strategy option to the recursive merge strategy, resolving conflicts by favoring the current branch's changes."
+    },
+    {
+        question: "What does `git log --merge` show?",
+        options: [
+            "Commits that are involved in the conflict (from both branches)",
+            "The merge commit history of the current branch",
+            "Only commits made during the merge conflict",
+            "A list of files with unresolved conflicts"
+        ],
+        correct: 0,
+        explanation: "`git log --merge` lists commits from both branches that touch the conflicted files, helping you understand what changes caused the conflict."
+    },
+    {
+        question: "What is the effect of `git merge --squash`?",
+        options: [
+            "Creates a merge commit with two parents",
+            "Combines all changes into a single commit without a merge commit",
+            "Automatically resolves all conflicts",
+            "Aborts the merge and discards changes"
+        ],
+        correct: 1,
+        explanation: "`--squash` stages all changes as a single set of changes without creating a merge commit, letting you commit them as one regular commit."
+    },
+    {
+        question: "When resolving a conflict, what does the `git checkout --merge <file>` command do?",
+        options: [
+            "Recreates the conflict markers in the file",
+            "Marks the file as resolved",
+            "Restores the file to the last committed version",
+            "Merges the file automatically"
+        ],
+        correct: 0,
+        explanation: "`git checkout --merge <file>` recreates the conflicted file with conflict markers — useful if you accidentally resolved it and want to start over."
+    },
+    {
+        question: "What is the safest way to undo a merge that has not been committed yet?",
+        options: [
+            "git reset --hard HEAD",
+            "git merge --abort",
+            "git checkout -- .",
+            "git revert HEAD"
+        ],
+        correct: 1,
+        explanation: "`git merge --abort` is the recommended way to stop a merge in progress and return to the pre-merge state, preserving uncommitted work where possible."
+    },
+    {
+        question: "Which command stages only the resolved files and ignores the unresolved ones?",
+        options: [
+            "git add --ignore-unresolved",
+            "git add -u",
+            "git add . (with unresolved files still present)",
+            "git add <resolved-files> individually"
+        ],
+        correct: 3,
+        explanation: "You should `git add` each resolved file individually (or use a glob that matches only resolved files). `git add .` may stage conflict markers if not resolved."
+    },
+    {
+        question: "What does `git diff --check` detect during a merge conflict?",
+        options: [
+            "Conflicted files with unresolved markers",
+            "Whitespace errors and conflict markers",
+            "Binary file conflicts",
+            "Missing remote branches"
+        ],
+        correct: 1,
+        explanation: "`git diff --check` reports whitespace errors and any conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) still present in the working tree."
+    },
+    {
+        question: "In a conflict, what does HEAD refer to?",
+        options: [
+            "The incoming branch's latest commit",
+            "The current branch's latest commit (your changes)",
+            "The common ancestor commit",
+            "The merge commit being created"
+        ],
+        correct: 1,
+        explanation: "HEAD points to the tip of your current branch — the 'ours' side of the conflict (your changes)."
+    },
+    {
+        question: "Which configuration option sets a default merge tool for all conflicts?",
+        options: [
+            "git config merge.tool <toolname>",
+            "git config mergetool.<toolname>.cmd",
+            "git config merge.default <toolname>",
+            "git config tool.merge <toolname>"
+        ],
+        correct: 0,
+        explanation: "`git config merge.tool <toolname>` sets the default merge tool used by `git mergetool`. (You may also need to configure `mergetool.<toolname>.cmd`.)"
+    }
+];
+
+        // ---------- State ----------
+        let currentIndex = 0;             // 0-based
+        let score = 0;
+        let answered = false;            // true if current question answered
+        let selectedOptionIndex = null;  // index of selected option (if answered)
+
+        // DOM elements
+        const questionCounter = document.getElementById('questionCounter');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const feedbackText = document.getElementById('feedbackText');
+        const progressFill = document.getElementById('progressFill');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+
+        // Helper: total questions
+        const totalQuestions = questions.length;
+
+        // ---------- Render functions ----------
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            // update counter
+            questionCounter.textContent = `${currentIndex + 1} / ${totalQuestions}`;
+
+            // update progress bar
+            const progressPercent = ((currentIndex) / totalQuestions) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+
+            // question text
+            questionText.textContent = q.question;
+
+            // generate options
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (answered) {
+                    optionDiv.classList.add('disabled');
+                    if (idx === q.correct) {
+                        optionDiv.classList.add('correct');
+                    } else if (idx === selectedOptionIndex) {
+                        optionDiv.classList.add('wrong');
+                    }
+                }
+                optionDiv.dataset.index = idx;
+                optionDiv.innerHTML = `
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                optionDiv.addEventListener('click', () => handleOptionClick(idx));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // update feedback message area based on answered status
+            if (answered) {
+                // if answered, feedback is set during handleOptionClick, but we may need to re-apply
+                // but we already have it from the last answer, no extra action
+                // but if answered is true, feedbackText already contains the explanation.
+                // however, after restart or if state changed, we should ensure it's consistent.
+                // We'll manage via separate function setFeedbackAfterAnswer
+                // but for safety, if answered is true we assume feedback already set
+                // but if the user navigated? we only render after answer or on load.
+                // Better: reconstruct feedback if answered is true.
+                const q = questions[currentIndex];
+                if (q && selectedOptionIndex !== null) {
+                    const isCorrect = selectedOptionIndex === q.correct;
+                    const icon = isCorrect ? '✅' : '❌';
+                    feedbackText.textContent = q.explanation;
+                    feedbackMessage.querySelector('.feedback-icon').textContent = icon;
+                }
+            } else {
+                feedbackMessage.querySelector('.feedback-icon').textContent = '💡';
+                feedbackText.textContent = 'Select an answer to see feedback.';
+            }
+
+            // button states
+            if (answered) {
+                nextBtn.disabled = false;
+                if (currentIndex === totalQuestions - 1) {
+                    nextBtn.textContent = 'See results 🏁';
+                } else {
+                    nextBtn.textContent = 'Next →';
+                }
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.textContent = 'Next →';
+            }
+
+            // update score display
+            scoreDisplay.textContent = `${score} / ${totalQuestions}`;
+        }
+
+        // Handle option click
+        function handleOptionClick(idx) {
+            if (answered) return; // already answered
+
+            const q = questions[currentIndex];
+            const isCorrect = (idx === q.correct);
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = `${score} / ${totalQuestions}`;
+            }
+
+            // update state
+            answered = true;
+            selectedOptionIndex = idx;
+
+            // Mark selected option and correct/wrong classes
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                } else if (i === idx && !isCorrect) {
+                    opt.classList.add('wrong');
+                }
+            });
+
+            // Set feedback message
+            const icon = isCorrect ? '✅' : '❌';
+            feedbackMessage.querySelector('.feedback-icon').textContent = icon;
+            feedbackText.textContent = q.explanation;
+
+            // Enable next button
+            nextBtn.disabled = false;
+            if (currentIndex === totalQuestions - 1) {
+                nextBtn.textContent = 'See results 🏁';
+            } else {
+                nextBtn.textContent = 'Next →';
+            }
+
+            // Progress bar update on answer? It already shows current index progress, fine.
+            // But we can optionally increment preview, not necessary.
+        }
+
+        // Move to next question or show results
+        function goToNext() {
+            if (!answered) return;
+
+            if (currentIndex === totalQuestions - 1) {
+                // Show results (quiz finished)
+                showResults();
+                return;
+            }
+
+            // advance
+            currentIndex++;
+            answered = false;
+            selectedOptionIndex = null;
+            renderQuestion();
+        }
+
+        // Show results screen (replaces card content, but we keep it inside same container)
+        function showResults() {
+            // update progress bar to 100%
+            progressFill.style.width = `100%`;
+
+            // hide question elements, show results
+            questionCounter.textContent = `${totalQuestions} / ${totalQuestions}`;
+            questionText.textContent = '🏁 Merge conflict mastery results';
+            
+            // clear options container and replace with summary
+            optionsContainer.innerHTML = `
+                <div style="background: #0d1a2b; border-radius: 1.5rem; padding: 2rem 1rem; text-align: center; border: 1px solid #2e4b6b;">
+                    <div style="font-size: 3.5rem; margin-bottom: 1rem;">${score === totalQuestions ? '🏆' : '📘'}</div>
+                    <div style="font-size: 2rem; font-weight: 700; color: #b7d0f0; margin-bottom: 0.5rem;">
+                        ${score} / ${totalQuestions}
+                    </div>
+                    <div style="color: #9bb5d4; font-size: 1.2rem;">
+                        ${score === totalQuestions ? 'Perfect! You are a merge conflict master.' : 
+                          score >= 4 ? 'Solid! A bit more practice and you’ll master it.' : 
+                          'Keep practicing — you’ll get there!'}
+                    </div>
+                </div>
+            `;
+
+            // hide feedback? keep a friendly message
+            feedbackMessage.querySelector('.feedback-icon').textContent = '🧘';
+            feedbackText.textContent = 'Review the concepts and try again. You can restart anytime.';
+            
+            // disable next button, change label
+            nextBtn.disabled = true;
+            nextBtn.textContent = 'Finished';
+            
+            // change restart button label? already restart
+            // score display already shows final score
+            scoreDisplay.textContent = `${score} / ${totalQuestions}`;
+
+            // Mark answered true to prevent any action
+            answered = true;
+            // but we need to disable option clicks; options have been replaced so fine.
+            // make sure restart works.
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+            selectedOptionIndex = null;
+            
+            // reset progress
+            progressFill.style.width = '0%';
+            
+            // re-render first question
+            renderQuestion();
+            
+            // Reset feedback to default
+            feedbackMessage.querySelector('.feedback-icon').textContent = '💡';
+            feedbackText.textContent = 'Select an answer to see feedback.';
+            
+            // update score display
+            scoreDisplay.textContent = `0 / ${totalQuestions}`;
+            
+            // button states
+            nextBtn.disabled = true;
+            nextBtn.textContent = 'Next →';
+        }
+
+        // ---------- Event listeners ----------
+        nextBtn.addEventListener('click', goToNext);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // ---------- Initialize ----------
+        function init() {
+            // start at first question
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+            selectedOptionIndex = null;
+            progressFill.style.width = '0%';
+            renderQuestion();
+        }
+
+        init();
+
+        // Additional small fix: if all answered and next triggers showResults, but ensure showResults doesn't break render
+        // also override the goToNext for last question
+        // we already have logic in goToNext
+    })();
+</script>
+</body>
+</html>
